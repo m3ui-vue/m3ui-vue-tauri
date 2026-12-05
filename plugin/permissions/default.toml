@@ -1,0 +1,5 @@
+"$schema" = "schemas/schema.json"
+
+[default]
+description = "Lets MTitleBar read the system's window button layout, switch the window's decorations and take its native menu away"
+permissions = ["allow-button-layout", "allow-set-decorations", "allow-remove-menu"]

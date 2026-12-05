@@ -1,0 +1,12 @@
+node_modules
+dist
+*.log*
+.DS_Store
+.vscode/*
+.idea
+coverage
+playground/dist
+playground/src-tauri/target
+playground/src-tauri/gen
+plugin/target
+plugin/Cargo.lock

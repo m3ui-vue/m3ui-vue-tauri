@@ -1,0 +1,21 @@
+[package]
+name = "tauri-plugin-m3ui"
+version = "0.1.0"
+edition = "2021"
+description = "Rust side of @m3ui-vue/tauri: the desktop's window button layout for MTitleBar, and switching decorations and native menus in a running window"
+license = "MIT"
+repository = "https://github.com/m3ui-vue/m3ui-vue-tauri"
+homepage = "https://m3ui.dev"
+keywords = ["tauri", "tauri-plugin", "material-design", "title-bar"]
+links = "tauri-plugin-m3ui"
+rust-version = "1.77"
+
+[dependencies]
+tauri = { version = "2", default-features = false }
+serde = { version = "1", features = ["derive"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.19"
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }

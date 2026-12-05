@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - 2026-12-05
+
+Needs `@m3ui-vue/m3ui-vue` 1.13.0 and Tauri 2. The npm package and the Rust crate share their version.
+
+### Added
+
+- `MTitleBar`: a Material 3 title bar that drags the window and maximizes on double-click, with an app icon, menus
+  (the library's `MMenuBar`, inline or in a row below, visible, compact, toggled by Alt or hidden), start/end slots and
+  a start or centered title. `controls` applies who draws the window buttons: M3 buttons or traffic lights on a window
+  without decorations (`custom`), or the system's (`native`: macOS's traffic lights over the bar, the system title
+  bar on Windows and Linux, where this bar then isn't shown). In `native` mode `menus` become the system's menus
+  (the window's menu bar on Windows and Linux, the screen's menu bar on macOS, with the app and Edit menus it needs);
+  in `custom` mode they're an `MMenuBar` in the bar. Keeps the native theme on `useTheme()`
+- `useTauriWindow()`: the window's state (maximized, fullscreen, focused, platform), its actions, taskbar / dock
+  progress, badge count and attention requests. A call missing its permission is logged instead of thrown
+- `tauri-plugin-m3ui` (Rust crate, optional): tells the bar the desktop's window button layout on Linux
+  (`gtk-decoration-layout`), live; MTitleBar's custom buttons follow it (GNOME's default: close alone). It also switches
+  the decorations, so `controls` can turn the system title bar back on in a running window under Wayland, and takes the window's
+  native menu bar away when switching back to `custom`

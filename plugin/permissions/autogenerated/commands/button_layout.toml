@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-button-layout"
+description = "Enables the button_layout command without any pre-configured scope."
+commands.allow = ["button_layout"]
+
+[[permission]]
+identifier = "deny-button-layout"
+description = "Denies the button_layout command without any pre-configured scope."
+commands.deny = ["button_layout"]
