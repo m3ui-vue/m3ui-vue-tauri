@@ -206,8 +206,8 @@ importers:
   playground:
     dependencies:
       '@m3ui-vue/m3ui-vue':
-        specifier: ^1.13.0
-        version: 1.13.0(tailwindcss@4.3.5)(vue@3.5.47(typescript@6.0.3))
+        specifier: ^1.17.1
+        version: 1.17.1(tailwindcss@4.3.5)(vue@3.5.47(typescript@6.0.3))
       '@m3ui-vue/tauri':
         specifier: workspace:*
         version: link:..
@@ -359,6 +359,130 @@ packages:
       '@tiptap/starter-kit':
         optional: true
       '@tiptap/vue-3':
+        optional: true
+      '@xterm/addon-fit':
+        optional: true
+      '@xterm/xterm':
+        optional: true
+      chart.js:
+        optional: true
+      codemirror:
+        optional: true
+      highlight.js:
+        optional: true
+      jsbarcode:
+        optional: true
+      maplibre-gl:
+        optional: true
+      markdown-it:
+        optional: true
+      material-symbols:
+        optional: true
+      pdf-lib:
+        optional: true
+      pdfjs-dist:
+        optional: true
+      qrcode-generator:
+        optional: true
+      vue-chartjs:
+        optional: true
+
+  '@m3ui-vue/m3ui-vue@1.17.1':
+    resolution: {integrity: sha512-rLIolY+ZUbiVe9u/Z3ZkphYPPJkO/DAv7jBBxygKvNbLIkcD/OiePoZA5MX9XU3JcdfNipM9hCPvIbOk84Z4Qg==}
+    peerDependencies:
+      '@codemirror/commands': '*'
+      '@codemirror/lang-cpp': '*'
+      '@codemirror/lang-css': '*'
+      '@codemirror/lang-html': '*'
+      '@codemirror/lang-javascript': '*'
+      '@codemirror/lang-json': '*'
+      '@codemirror/lang-python': '*'
+      '@codemirror/lang-rust': '*'
+      '@codemirror/lang-vue': '*'
+      '@codemirror/language': '*'
+      '@codemirror/legacy-modes': '*'
+      '@codemirror/state': '*'
+      '@codemirror/theme-one-dark': '*'
+      '@codemirror/view': '*'
+      '@tiptap/extension-color': '*'
+      '@tiptap/extension-highlight': '*'
+      '@tiptap/extension-image': '*'
+      '@tiptap/extension-link': '*'
+      '@tiptap/extension-placeholder': '*'
+      '@tiptap/extension-text-align': '*'
+      '@tiptap/extension-text-style': '*'
+      '@tiptap/extension-underline': '*'
+      '@tiptap/starter-kit': '*'
+      '@tiptap/vue-3': '*'
+      '@tsparticles/engine': '>=4.6.0'
+      '@tsparticles/slim': '>=4.6.0'
+      '@xterm/addon-fit': '*'
+      '@xterm/xterm': '*'
+      chart.js: '*'
+      codemirror: '*'
+      highlight.js: '*'
+      jsbarcode: '*'
+      maplibre-gl: ^5.0.0 || ^6.0.0
+      markdown-it: '*'
+      material-symbols: '*'
+      pdf-lib: '*'
+      pdfjs-dist: '*'
+      qrcode-generator: '*'
+      tailwindcss: ^4.0.0
+      vue: ^3.5.0
+      vue-chartjs: '*'
+    peerDependenciesMeta:
+      '@codemirror/commands':
+        optional: true
+      '@codemirror/lang-cpp':
+        optional: true
+      '@codemirror/lang-css':
+        optional: true
+      '@codemirror/lang-html':
+        optional: true
+      '@codemirror/lang-javascript':
+        optional: true
+      '@codemirror/lang-json':
+        optional: true
+      '@codemirror/lang-python':
+        optional: true
+      '@codemirror/lang-rust':
+        optional: true
+      '@codemirror/lang-vue':
+        optional: true
+      '@codemirror/language':
+        optional: true
+      '@codemirror/legacy-modes':
+        optional: true
+      '@codemirror/state':
+        optional: true
+      '@codemirror/theme-one-dark':
+        optional: true
+      '@codemirror/view':
+        optional: true
+      '@tiptap/extension-color':
+        optional: true
+      '@tiptap/extension-highlight':
+        optional: true
+      '@tiptap/extension-image':
+        optional: true
+      '@tiptap/extension-link':
+        optional: true
+      '@tiptap/extension-placeholder':
+        optional: true
+      '@tiptap/extension-text-align':
+        optional: true
+      '@tiptap/extension-text-style':
+        optional: true
+      '@tiptap/extension-underline':
+        optional: true
+      '@tiptap/starter-kit':
+        optional: true
+      '@tiptap/vue-3':
+        optional: true
+      '@tsparticles/engine':
+        optional: true
+      '@tsparticles/slim':
         optional: true
       '@xterm/addon-fit':
         optional: true
@@ -1249,6 +1373,14 @@ snapshots:
       '@jridgewell/sourcemap-codec': 1.6.0
 
   '@m3ui-vue/m3ui-vue@1.13.0(tailwindcss@4.3.5)(vue@3.5.47(typescript@6.0.3))':
+    dependencies:
+      shape-morph: 0.4.0
+      tailwindcss: 4.3.5
+      vue: 3.5.47(typescript@6.0.3)
+    transitivePeerDependencies:
+      - react
+
+  '@m3ui-vue/m3ui-vue@1.17.1(tailwindcss@4.3.5)(vue@3.5.47(typescript@6.0.3))':
     dependencies:
       shape-morph: 0.4.0
       tailwindcss: 4.3.5

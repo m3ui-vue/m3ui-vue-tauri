@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PlaygroundSplash from './PlaygroundSplash.vue'
 import { computed, ref } from 'vue'
 import { MButton, MIconButton, MSegmentedButton, MSlider, useColorPalette, useTheme, type MenuBarMenu } from '@m3ui-vue/m3ui-vue'
 import { MTitleBar, useTauriWindow } from '@m3ui-vue/tauri'
@@ -101,6 +102,7 @@ const state = computed(() => [
 
 <template>
   <div class="flex h-full flex-col bg-surface text-on-surface">
+    <PlaygroundSplash footer="Tauri · m3ui-vue" />
     <MTitleBar
       title="m3ui-vue · Tauri"
       :controls="controls"
