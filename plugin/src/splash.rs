@@ -415,10 +415,15 @@ fn handoff<R: Runtime>(app: &AppHandle<R>) {
         let left = inner.shown_at.map(|t| inner.splash.min_duration.max(inner.splash.duration).saturating_sub(t.elapsed())).unwrap_or_default();
         (inner.splash.handoff_to.clone(), left)
     };
+    // The app's window takes the splash's surface color: one that hasn't painted yet (WebKit) shows that, not white
+    let surface = state.inner.lock().unwrap().as_ref().and_then(|inner| surface_color(app, inner));
     let app = app.clone();
     std::thread::spawn(move || {
         std::thread::sleep(wait);
         if let Some(win) = app.get_webview_window(&target) {
+            if let Some(color) = surface {
+                let _ = win.set_background_color(Some(color));
+            }
             let _ = win.show();
             let _ = win.set_focus();
         }
@@ -493,6 +498,28 @@ fn remembered<R: Runtime>(app: &AppHandle<R>, scheme: &str) -> HashMap<String, S
 }
 
 /// The page, for the protocol: the template with the running splash's slots
+/// A color: the one remembered from the app, else the one given, else the baseline
+fn pick<'a>(saved: &'a HashMap<String, String>, given: &'a HashMap<String, String>, key: &str, fallback: &'a str) -> &'a str {
+    saved.get(key).filter(|v| safe_color(v)).or_else(|| given.get(key).filter(|v| safe_color(v))).map(String::as_str).unwrap_or(fallback)
+}
+
+/// The surface the splash is painted with, as a window color (a `#rrggbb` one; else none)
+fn surface_color<R: Runtime>(app: &AppHandle<R>, inner: &Inner) -> Option<tauri::window::Color> {
+    let s = &inner.splash;
+    let (scheme, base, given) = if inner.dark { ("dark", DARK, &s.dark) } else { ("light", LIGHT, &s.light) };
+    let saved = if s.remember { remembered(app, scheme) } else { HashMap::new() };
+    hex_color(pick(&saved, given, "surface", base[0]))
+}
+
+fn hex_color(c: &str) -> Option<tauri::window::Color> {
+    let h = c.trim().strip_prefix('#')?;
+    if h.len() != 6 {
+        return None;
+    }
+    let byte = |i: usize| u8::from_str_radix(&h[i..i + 2], 16).ok();
+    Some(tauri::window::Color(byte(0)?, byte(2)?, byte(4)?, 255))
+}
+
 pub(crate) fn page<R: Runtime>(app: &AppHandle<R>) -> Vec<u8> {
     let state = app.state::<SplashState>();
     let guard = state.inner.lock().unwrap();
@@ -506,10 +533,7 @@ pub(crate) fn page<R: Runtime>(app: &AppHandle<R>) -> Vec<u8> {
     let vars = KEYS
         .iter()
         .zip(base)
-        .map(|(k, fallback)| {
-            let v = saved.get(*k).filter(|v| safe_color(v)).or_else(|| given.get(*k).filter(|v| safe_color(v))).map(String::as_str).unwrap_or(fallback);
-            format!("--{k}:{v}")
-        })
+        .map(|(k, fallback)| format!("--{k}:{}", pick(&saved, given, k, fallback)))
         .collect::<Vec<_>>()
         .join(";");
     let title = s.title.clone().unwrap_or_default();
@@ -614,6 +638,13 @@ const SLOTS: [&str; 16] = ["fill", "vars", "logoSize", "title", "background", "f
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_window_colors() {
+        assert_eq!(hex_color("#1d1b20"), Some(tauri::window::Color(0x1d, 0x1b, 0x20, 255)));
+        assert_eq!(hex_color("rgb(1 2 3)"), None);
+        assert_eq!(hex_color("#abc"), None);
+    }
 
     #[test]
     fn fills_every_slot_of_the_template() {
