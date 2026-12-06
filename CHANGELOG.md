@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-06
+
+### Added
+
+- Bootsplash: `tauri_plugin_m3ui::Splash` opens a small window from Rust at once (in `setup`, before any page has
+  loaded), with the app's logo and name, an M3 progress indicator (wavy by default, or `SplashIndicator::Linear`) and a
+  status line, in one of four presets (`Classic`, `Banner`, `Minimal`, `Immersive`, each with its own size, which
+  `.size()` changes). It shows the app's window once that has loaded its page (or when the page calls
+  `useTauriWindow().splashDone()`, with `.wait_for_renderer(true)`), or after a set `.duration()` over which the bar
+  fills by itself, and fades out. The bar moves from Rust (`SplashHandle::progress`) or from the page
+  (`splashProgress()`). It's painted with the theme and palette the app last showed (kept in the app data folder), so
+  only the first launch uses the defaults. The page is the same as `@m3ui-vue/electron`'s. The app's window should
+  start hidden (`"visible": false`); the page's half needs the plugin's `m3ui:default` permission
+
 ## [0.1.0] - 2026-12-05
 
 Needs `@m3ui-vue/m3ui-vue` 1.13.0 and Tauri 2. The npm package and the Rust crate share their version.
