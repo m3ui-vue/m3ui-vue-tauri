@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-splash-colors"
+description = "Enables the splash_colors command without any pre-configured scope."
+commands.allow = ["splash_colors"]
+
+[[permission]]
+identifier = "deny-splash-colors"
+description = "Denies the splash_colors command without any pre-configured scope."
+commands.deny = ["splash_colors"]

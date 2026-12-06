@@ -1,5 +1,5 @@
 "$schema" = "schemas/schema.json"
 
 [default]
-description = "Lets MTitleBar read the system's window button layout, switch the window's decorations and take its native menu away"
-permissions = ["allow-button-layout", "allow-set-decorations", "allow-remove-menu"]
+description = "Lets MTitleBar read the system's window button layout, switch the window's decorations and take its native menu away, and the page drive the bootsplash"
+permissions = ["allow-button-layout", "allow-set-decorations", "allow-remove-menu", "allow-splash-progress", "allow-splash-done", "allow-splash-colors"]

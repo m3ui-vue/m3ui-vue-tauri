@@ -1,5 +1,6 @@
 import { computed, onScopeDispose, readonly, ref, getCurrentScope, type ComputedRef, type Ref } from 'vue'
 import { invoke, isTauri } from '@tauri-apps/api/core'
+import { SPLASH_TOKENS } from './splashHtml'
 import { listen } from '@tauri-apps/api/event'
 import { getCurrentWindow, ProgressBarStatus, UserAttentionType, type Window } from '@tauri-apps/api/window'
 
@@ -64,6 +65,18 @@ export interface TauriWindow {
   setBadge(count: number): void
   /** Flashes the taskbar button / bounces the dock icon until the window gets focus */
   requestAttention(): void
+  /**
+   * Updates the bootsplash (`tauri_plugin_m3ui::Splash` in Rust) while the app loads: its bar (0–1, null for
+   * indeterminate) and status line
+   */
+  splashProgress(value: number | null, status?: string): void
+  /** Tells the bootsplash this window is ready to show (with `.wait_for_renderer(true)`) */
+  splashDone(): void
+  /**
+   * Keeps the page's theme colors for the next launch's bootsplash. Done on its own whenever the theme or the palette
+   * changes; call it after changing the tokens some other way
+   */
+  rememberSplashColors(): void
 }
 
 function detectPlatform(): TauriPlatform {
@@ -101,6 +114,39 @@ let users = 0
 let unlisten: (() => void)[] = []
 let started = false
 let current: Window | null = null
+let stopColors: (() => void) | null = null
+
+function sendSplashColors() {
+  if (typeof document === 'undefined') return
+  const cs = getComputedStyle(document.documentElement)
+  const colors: Record<string, string> = {}
+  for (const [key, token] of Object.entries(SPLASH_TOKENS)) {
+    const v = cs.getPropertyValue(token).trim()
+    if (v) colors[key] = v
+  }
+  if (!Object.keys(colors).length) return
+  const scheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+  // Without the plugin (or an older one) the invoke fails: nothing to remember then
+  invoke('plugin:m3ui|splash_colors', { scheme, colors }).catch(() => {})
+}
+
+// Follows theme and palette changes (the class and data-palette on <html>, the system scheme), once they've settled:
+// the tokens animate for a moment when they change
+function watchColors() {
+  if (stopColors || typeof MutationObserver === 'undefined') return
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const later = () => { clearTimeout(timer); timer = setTimeout(sendSplashColors, 800) }
+  const observer = new MutationObserver(later)
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-palette', 'data-theme', 'data-contrast'] })
+  const media = window.matchMedia?.('(prefers-color-scheme: dark)')
+  media?.addEventListener?.('change', later)
+  later()
+  stopColors = () => {
+    clearTimeout(timer)
+    observer.disconnect()
+    media?.removeEventListener?.('change', later)
+  }
+}
 
 function win(): Window | null {
   if (current) return current
@@ -129,6 +175,7 @@ function start(w: Window) {
       return keep(listen<string | null>('m3ui://button-layout', ({ payload }) => { buttonLayout.value = parseButtonLayout(payload) }))
     })
     .catch(() => {})
+  watchColors()
   Promise.all([refresh(w), w.isFocused().then((f) => { focused.value = f })])
     .then(() => { ready.value = true })
     .catch(() => { ready.value = true })
@@ -138,6 +185,8 @@ function stop() {
   started = false
   unlisten.forEach((off) => off())
   unlisten = []
+  stopColors?.()
+  stopColors = null
 }
 
 export function useTauriWindow(): TauriWindow {
@@ -178,6 +227,12 @@ export function useTauriWindow(): TauriWindow {
     },
     setBadge: (count) => quiet(w?.setBadgeCount(count > 0 ? count : undefined)),
     requestAttention: () => quiet(w?.requestUserAttention(UserAttentionType.Critical)),
+    splashProgress(value, status) {
+      if (!w) return
+      quiet(invoke('plugin:m3ui|splash_progress', { update: { hasProgress: true, progress: value, status: status ?? null } }))
+    },
+    splashDone: () => { if (w) quiet(invoke('plugin:m3ui|splash_done')) },
+    rememberSplashColors: () => { if (w) sendSplashColors() },
   }
 }
 

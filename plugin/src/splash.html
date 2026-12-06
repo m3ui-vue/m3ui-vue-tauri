@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{title}}</title>
+<style>
+:root{{{vars}};--logo:{{logoSize}}px;--radius:{{radius}};--outer:{{background}}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--outer);-webkit-user-select:none;user-select:none;cursor:default}
+body{font-family:{{font}};-webkit-font-smoothing:antialiased}
+.card{position:absolute;inset:0;display:grid;overflow:hidden;border-radius:var(--radius);-webkit-app-region:drag;
+  background:var(--bg);color:var(--fg);opacity:0;transform:scale(.96);animation:in .35s cubic-bezier(.05,.7,.1,1) forwards}
+.card.out{animation:out .2s cubic-bezier(.3,0,.8,.15) forwards}
+@keyframes in{to{opacity:1;transform:none}}
+@keyframes out{from{opacity:1;transform:none}to{opacity:0;transform:scale(1.04)}}
+.logo{grid-area:logo;width:var(--logo);height:var(--logo);object-fit:contain}
+.initial{display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--chip);color:var(--onChip);
+  font-size:calc(var(--logo) * .45);font-weight:500;line-height:1}
+h1{grid-area:title;font-weight:400;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status{grid-area:status;min-height:20px;font-size:14px;line-height:20px;letter-spacing:.25px;color:var(--muted);max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.footer{grid-area:footer;font-size:11px;line-height:16px;letter-spacing:.5px;color:var(--muted);opacity:.85}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* The bar: a flat track, the active indicator (a line, or a scrolling wave), a 4px gap between them and, determinate,
+   a 4px stop dot at the end. Indeterminate: two segments run along it (Compose's keyframes, roughly) */
+.bar{grid-area:bar;position:relative;width:100%;height:10px}
+.bar>i{position:absolute;top:3px;height:4px;border-radius:2px}
+.trk{background:var(--track)}
+.det .trk{left:calc(var(--v) + 4px);right:0;transition:left .4s cubic-bezier(.2,0,0,1)}
+.det .stop{right:0;width:4px;background:var(--ind)}
+.indet{overflow:hidden}
+.indet .trk{left:0;right:0}
+.indet .stop{display:none}
+.bar>.a{top:0;height:10px;overflow:hidden;border-radius:0}
+.det .a1{left:0;width:var(--v);transition:width .4s cubic-bezier(.2,0,0,1)}
+.det .a2,.det .a1.zero{display:none}
+.indet .a1{animation:s1 1.75s linear infinite}
+.indet .a2{animation:s2 1.75s linear infinite}
+@keyframes s1{0%{left:0;right:100%}20%{left:0}57%{left:100%;right:-4%}100%{left:100%;right:-4%}}
+@keyframes s2{0%,37%{left:-4%;right:100%}49%{left:0}86%{left:100%;right:-4%}100%{left:100%;right:-4%}}
+.indet .a{box-shadow:0 0 0 4px var(--bg);background:var(--bg);border-radius:2px}
+.a>b{position:absolute;inset:3px 0;border-radius:2px;background:var(--ind)}
+.wave{position:absolute;left:0;top:.5px;display:none;animation:scroll 1s linear infinite}
+.wave path{fill:none;stroke:var(--ind);stroke-width:4;stroke-linecap:round}
+@keyframes scroll{to{transform:translateX(-20px)}}
+.i-wavy .wave{display:block}
+.i-wavy .a>b{display:none}
+.det.filling .a1,.det.filling .trk{transition-duration:var(--fill);transition-timing-function:cubic-bezier(.3,0,.4,1)}
+
+/* classic */
+.p-classic{--bg:var(--surface);--fg:var(--onSurface);--muted:var(--onSurfaceVariant);--ind:var(--primary);--track:var(--secondaryContainer);--chip:var(--primaryContainer);--onChip:var(--onPrimaryContainer)}
+.p-classic .card{grid-template:"." 1fr "logo" auto "title" auto "." 1fr "bar" auto "status" auto "footer" auto/100%;justify-items:center;padding:32px 40px 24px}
+.p-classic h1{margin-top:20px;font-size:22px;line-height:28px}
+.p-classic .status{margin-top:12px;text-align:center}
+.p-classic .footer{margin-top:6px}
+
+/* banner */
+.p-banner{--bg:var(--primaryContainer);--fg:var(--onPrimaryContainer);--muted:var(--onPrimaryContainer);--ind:var(--primary);--track:color-mix(in srgb,var(--onPrimaryContainer) 16%,transparent);--chip:var(--primary);--onChip:var(--onPrimary)}
+.p-banner .card{grid-template:"footer footer" auto ". ." 1fr "logo title" auto "logo status" auto ". ." 1fr "bar bar" auto/auto 1fr;column-gap:24px;padding:20px 32px 0}
+.p-banner .logo{align-self:center}
+.p-banner h1{align-self:end;font-size:32px;line-height:40px}
+.p-banner .status{opacity:.8}
+.p-banner .footer{justify-self:end;color:var(--fg);opacity:.7}
+.p-banner .bar{margin:24px 0 26px}
+
+/* minimal */
+.p-minimal{--bg:var(--surface);--fg:var(--onSurface);--muted:var(--onSurfaceVariant);--ind:var(--primary);--track:var(--secondaryContainer);--chip:var(--primaryContainer);--onChip:var(--onPrimaryContainer)}
+.p-minimal .card{grid-template:"." 1fr "logo" auto "bar" auto "." 1fr/100%;justify-items:center;row-gap:28px;padding:24px}
+.p-minimal .bar{width:min(120px,60%)}
+.p-minimal h1,.p-minimal .status,.p-minimal .footer{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* immersive */
+.p-immersive{--bg:var(--primary);--fg:var(--onPrimary);--muted:var(--onPrimary);--ind:var(--onPrimary);--track:color-mix(in srgb,var(--onPrimary) 28%,transparent);--chip:var(--onPrimary);--onChip:var(--primary)}
+.p-immersive .card{grid-template:"." 1.2fr "logo" auto "title" auto "status" auto "." 1fr "bar" auto "footer" auto/100%;justify-items:center;padding:32px 48px 28px}
+.p-immersive h1{margin-top:24px;font-size:28px;line-height:36px;font-weight:500}
+.p-immersive .status{margin-top:8px;opacity:.85;text-align:center}
+.p-immersive .footer{margin-top:14px;opacity:.75}
+.p-immersive .logo:not(.initial){filter:drop-shadow(0 2px 6px rgb(0 0 0 / .2))}
+
+@media (prefers-reduced-motion:reduce){.card,.card.out{animation-duration:.01s}.wave{animation:none}.indet .a1{animation-duration:4s}.indet .a2{display:none}}
+</style>
+</head>
+<body class="p-{{preset}} i-{{indicator}}">
+<div class="card" role="progressbar" aria-label="{{title}}"{{ariaNow}} aria-valuemin="0" aria-valuemax="100">
+  {{logo}}
+  <h1>{{title}}</h1>
+  <div class="bar {{mode}}" style="--v:{{v}}%">
+    <i class="trk"></i><i class="a a1{{zero}}"><b></b><svg class="wave" width="1840" height="9" viewBox="0 0 1840 9" aria-hidden="true"><path d="M0,4.5Q5,-0.5 10,4.5T20,4.5T30,4.5T40,4.5T50,4.5T60,4.5T70,4.5T80,4.5T90,4.5T100,4.5T110,4.5T120,4.5T130,4.5T140,4.5T150,4.5T160,4.5T170,4.5T180,4.5T190,4.5T200,4.5T210,4.5T220,4.5T230,4.5T240,4.5T250,4.5T260,4.5T270,4.5T280,4.5T290,4.5T300,4.5T310,4.5T320,4.5T330,4.5T340,4.5T350,4.5T360,4.5T370,4.5T380,4.5T390,4.5T400,4.5T410,4.5T420,4.5T430,4.5T440,4.5T450,4.5T460,4.5T470,4.5T480,4.5T490,4.5T500,4.5T510,4.5T520,4.5T530,4.5T540,4.5T550,4.5T560,4.5T570,4.5T580,4.5T590,4.5T600,4.5T610,4.5T620,4.5T630,4.5T640,4.5T650,4.5T660,4.5T670,4.5T680,4.5T690,4.5T700,4.5T710,4.5T720,4.5T730,4.5T740,4.5T750,4.5T760,4.5T770,4.5T780,4.5T790,4.5T800,4.5T810,4.5T820,4.5T830,4.5T840,4.5T850,4.5T860,4.5T870,4.5T880,4.5T890,4.5T900,4.5T910,4.5"/></svg></i><i class="a a2"><b></b><svg class="wave" width="1840" height="9" viewBox="0 0 1840 9" aria-hidden="true"><path d="M0,4.5Q5,-0.5 10,4.5T20,4.5T30,4.5T40,4.5T50,4.5T60,4.5T70,4.5T80,4.5T90,4.5T100,4.5T110,4.5T120,4.5T130,4.5T140,4.5T150,4.5T160,4.5T170,4.5T180,4.5T190,4.5T200,4.5T210,4.5T220,4.5T230,4.5T240,4.5T250,4.5T260,4.5T270,4.5T280,4.5T290,4.5T300,4.5T310,4.5T320,4.5T330,4.5T340,4.5T350,4.5T360,4.5T370,4.5T380,4.5T390,4.5T400,4.5T410,4.5T420,4.5T430,4.5T440,4.5T450,4.5T460,4.5T470,4.5T480,4.5T490,4.5T500,4.5T510,4.5T520,4.5T530,4.5T540,4.5T550,4.5T560,4.5T570,4.5T580,4.5T590,4.5T600,4.5T610,4.5T620,4.5T630,4.5T640,4.5T650,4.5T660,4.5T670,4.5T680,4.5T690,4.5T700,4.5T710,4.5T720,4.5T730,4.5T740,4.5T750,4.5T760,4.5T770,4.5T780,4.5T790,4.5T800,4.5T810,4.5T820,4.5T830,4.5T840,4.5T850,4.5T860,4.5T870,4.5T880,4.5T890,4.5T900,4.5T910,4.5"/></svg></i><i class="stop"></i>
+  </div>
+  <p class="status">{{status}}</p>
+  {{footer}}
+</div>
+<script>
+(() => {
+  const card = document.querySelector('.card'), bar = document.querySelector('.bar'), a1 = bar.querySelector('.a1'), status = document.querySelector('.status')
+  let filling, ampFrame, amp = 2.5
+  // The wave flattens at 100% and comes back below it, as Compose's does: its amplitude eases (the first curve sets it,
+  // the T's after it mirror that one)
+  const waves = bar.querySelectorAll('.wave path'), rest = waves[0].getAttribute('d').slice(waves[0].getAttribute('d').indexOf('T'))
+  const drawWave = () => {
+    const d = 'M0,4.5Q5,' + (4.5 - 2 * amp).toFixed(2) + ' 10,4.5' + rest
+    waves.forEach((w) => w.setAttribute('d', d))
+  }
+  const toAmp = (target) => {
+    cancelAnimationFrame(ampFrame)
+    if (amp === target) return
+    const from = amp, start = performance.now(), ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 500
+    const step = (now) => {
+      const k = ms ? Math.min(1, (now - start) / ms) : 1
+      amp = from + (target - from) * (1 - Math.pow(1 - k, 3))
+      drawWave()
+      if (k < 1) ampFrame = requestAnimationFrame(step)
+    }
+    ampFrame = requestAnimationFrame(step)
+  }
+  if (bar.classList.contains('full')) { amp = 0; drawWave() }
+  window.m3splash = {
+    set(o) {
+      if ('progress' in o) {
+        clearTimeout(filling)
+        const v = o.progress == null ? null : Math.min(1, Math.max(0, Number(o.progress) || 0))
+        bar.className = 'bar ' + (v == null ? 'indet' : 'det') + (v === 1 ? ' full' : '')
+        bar.style.setProperty('--v', (v == null ? 0 : Math.round(v * 1000) / 10) + '%')
+        a1.classList.toggle('zero', v === 0)
+        toAmp(v === 1 ? 0 : 2.5)
+        if (v == null) card.removeAttribute('aria-valuenow'); else card.setAttribute('aria-valuenow', String(Math.round(v * 100)))
+      }
+      if (typeof o.status === 'string') status.textContent = o.status
+    },
+    /** The bar fills by itself over `ms` */
+    fill(ms) {
+      ms = Math.max(0, Number(ms) || 0)
+      clearTimeout(filling)
+      // From an empty bar that's already laid out (a segment that only now appears has nothing to transition from)
+      bar.className = 'bar det'
+      a1.classList.remove('zero')
+      toAmp(2.5)
+      bar.style.setProperty('--v', '0%')
+      void bar.offsetWidth
+      bar.style.setProperty('--fill', ms + 'ms')
+      bar.classList.add('filling')
+      bar.style.setProperty('--v', '100%')
+      card.setAttribute('aria-valuenow', '100')
+      filling = setTimeout(() => { bar.className = 'bar det full'; toAmp(0) }, ms)
+    },
+    exit() {
+      card.classList.add('out')
+      return new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 20 : 210))
+    },
+  }
+  if ({{fill}} > 0) requestAnimationFrame(() => window.m3splash.fill({{fill}}))
+})()
+</script>
+</body>
+</html>

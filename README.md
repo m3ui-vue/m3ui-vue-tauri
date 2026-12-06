@@ -156,6 +156,33 @@ win.requestAttention()            // flash the taskbar / bounce the dock while u
 win.setTheme('dark')              // the native theme by hand (MTitleBar already follows useTheme())
 ```
 
+### Bootsplash
+
+A small window shown the moment the app starts, with a loading bar and a status line (Discord's launcher is the
+idea), that hands over to your window once it's ready. The plugin opens it from Rust before any page has loaded and
+serves it from its own protocol; it's the same page as `@m3ui-vue/electron`'s, drawn from M3 parts, in four presets
+(`Classic`, `Banner`, `Minimal`, `Immersive`) with the wavy or flat progress indicator.
+
+```rust
+// src-tauri/src/main.rs (the app's window has "visible": false in tauri.conf.json)
+.setup(|app| {
+    let splash = tauri_plugin_m3ui::Splash::new()
+        .title("Acme")
+        .logo(include_bytes!("../icons/128x128.png").to_vec(), "image/png")
+        .preset(tauri_plugin_m3ui::SplashPreset::Classic)
+        .show(app.handle())?;
+    splash.progress(Some(0.3), Some("Loading your workspace…")); // None: indeterminate
+    Ok(())
+})
+```
+
+It goes when the app's window has loaded its page, after `min_duration` (700 ms). `.wait_for_renderer(true)` waits
+for the page instead (`useTauriWindow().splashDone()`, which can also move the bar with `splashProgress()`), and
+`.duration(d)` sets a time: the bar fills by itself over it, and it still waits for the app if that's slower. `.size()`,
+`.logo_size()`, `.indicator()`, `.color()`, `.theme()`, `.rounded()`, `.font_family()`, `.footer()`, `.handoff_to()`
+and `.timeout()` (20 s) tune the rest. From the second launch on it's painted with the theme and palette the app last
+showed (kept in the app data folder as `m3-splash.json`; `.remember(false)` turns it off).
+
 ### Remembered size, links in the browser
 
 Tauri's official plugins already do these: [`window-state`](https://v2.tauri.app/plugin/window-state/) reopens the
@@ -175,7 +202,8 @@ Needs Rust and [Tauri's system dependencies](https://v2.tauri.app/start/prerequi
 
 ```bash
 pnpm install
-pnpm -C playground dev
+pnpm -C playground dev    # after the bootsplash (M3_SPLASH=0 skips it; M3_SPLASH_PRESET=banner, M3_SPLASH_INDICATOR=linear,
+                          # M3_SPLASH_DURATION=4000 try the options)
 ```
 
 ## License

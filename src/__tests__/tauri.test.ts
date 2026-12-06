@@ -266,3 +266,30 @@ describe('MTitleBar', () => {
     expect(fake.setTheme).toHaveBeenCalled()
   })
 })
+
+describe('bootsplash', () => {
+  it('drives the plugin from the page and remembers the theme colors once they settle', async () => {
+    vi.useFakeTimers()
+    document.documentElement.style.setProperty('--color-primary', '#123456')
+    const Comp = defineComponent({ setup() { return { w: useTauriWindow() } }, render: () => h('div') })
+    const m = mount(Comp)
+    m.vm.w.splashProgress(0.5, 'Loading')
+    m.vm.w.splashProgress(null)
+    m.vm.w.splashDone()
+    expect(invoke).toHaveBeenCalledWith('plugin:m3ui|splash_progress', { update: { hasProgress: true, progress: 0.5, status: 'Loading' } })
+    expect(invoke).toHaveBeenCalledWith('plugin:m3ui|splash_progress', { update: { hasProgress: true, progress: null, status: null } })
+    expect(invoke).toHaveBeenCalledWith('plugin:m3ui|splash_done')
+    await vi.advanceTimersByTimeAsync(900)
+    expect(invoke).toHaveBeenCalledWith('plugin:m3ui|splash_colors', { scheme: 'light', colors: expect.objectContaining({ primary: '#123456' }) })
+    document.documentElement.removeAttribute('style')
+    vi.useRealTimers()
+  })
+
+  it("the Rust plugin's page template is the one splashHtml fills (pnpm gen:splash)", async () => {
+    const { readFileSync } = await import('node:fs')
+    const { resolve } = await import('node:path')
+    const { SPLASH_TEMPLATE } = await import('../splashHtml')
+    // happy-dom's import.meta.url isn't a file URL: from the package root vitest runs in
+    expect(readFileSync(resolve(process.cwd(), 'plugin/src/splash.html'), 'utf8')).toBe(SPLASH_TEMPLATE)
+  })
+})

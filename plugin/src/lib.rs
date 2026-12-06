@@ -9,8 +9,16 @@
 //!     .unwrap();
 //! ```
 //! Then add `"m3ui:default"` to the window's capability.
+//!
+//! It also has the bootsplash ([`Splash`]): a small window with the app's logo, a loading bar and a status line while
+//! the app starts, handing over to the app's window when that's ready.
 
-use tauri::{plugin::{Builder, TauriPlugin}, Runtime};
+use std::collections::HashMap;
+
+use tauri::{plugin::{Builder, TauriPlugin}, webview::PageLoadEvent, Manager, Runtime};
+
+mod splash;
+pub use splash::{Splash, SplashHandle, SplashIndicator, SplashPreset, SplashTheme, SPLASH_LABEL};
 
 /// The event the plugin emits with the new layout when the desktop's setting changes
 pub const LAYOUT_CHANGED: &str = "m3ui://button-layout";
@@ -48,6 +56,24 @@ async fn set_decorations<R: Runtime>(window: tauri::WebviewWindow<R>, decoration
 #[tauri::command]
 fn remove_menu<R: Runtime>(window: tauri::WebviewWindow<R>) -> Result<(), String> {
     window.remove_menu().map(|_| ()).map_err(|e| e.to_string())
+}
+
+/// The bootsplash's bar and status line, from a page (`useTauriWindow().splashProgress()`)
+#[tauri::command]
+fn splash_progress<R: Runtime>(app: tauri::AppHandle<R>, update: splash::Update) {
+    splash::update(&app, update.has_progress.then_some(update.progress), update.status);
+}
+
+/// A page says it's ready (`useTauriWindow().splashDone()`): the splash hands over to it if it's waiting for it
+#[tauri::command]
+fn splash_done<R: Runtime>(app: tauri::AppHandle<R>, window: tauri::WebviewWindow<R>) {
+    splash::done_from(&app, window.label());
+}
+
+/// The page's theme colors, kept for the next launch's splash
+#[tauri::command]
+fn splash_colors<R: Runtime>(app: tauri::AppHandle<R>, scheme: String, colors: HashMap<String, String>) {
+    splash::remember(&app, &scheme, colors);
 }
 
 #[cfg(target_os = "linux")]
@@ -107,10 +133,23 @@ mod linux {
 /// The plugin: register it with `.plugin(tauri_plugin_m3ui::init())`
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("m3ui")
-        .invoke_handler(tauri::generate_handler![button_layout, set_decorations, remove_menu])
-        .setup(|_app, _api| {
+        .invoke_handler(tauri::generate_handler![button_layout, set_decorations, remove_menu, splash_progress, splash_done, splash_colors])
+        // The bootsplash's page (see `Splash`)
+        .register_uri_scheme_protocol(splash::SCHEME, |ctx, _request| {
+            tauri::http::Response::builder()
+                .header("Content-Type", "text/html; charset=utf-8")
+                .body(splash::page(ctx.app_handle()))
+                .unwrap()
+        })
+        .on_page_load(|webview, payload| {
+            if payload.event() == PageLoadEvent::Finished && webview.label() != SPLASH_LABEL {
+                splash::page_loaded(webview.app_handle(), webview.label());
+            }
+        })
+        .setup(|app, _api| {
+            app.manage(splash::SplashState::default());
             #[cfg(target_os = "linux")]
-            linux::watch(_app.clone());
+            linux::watch(app.clone());
             Ok(())
         })
         .build()

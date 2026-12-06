@@ -331,10 +331,46 @@
           "markdownDescription": "Denies the set_decorations command without any pre-configured scope."
         },
         {
-          "description": "Lets MTitleBar read the system's window button layout, switch the window's decorations and take its native menu away\n#### This default permission set includes:\n\n- `allow-button-layout`\n- `allow-set-decorations`\n- `allow-remove-menu`",
+          "description": "Enables the splash_colors command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-splash-colors",
+          "markdownDescription": "Enables the splash_colors command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the splash_colors command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-splash-colors",
+          "markdownDescription": "Denies the splash_colors command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the splash_done command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-splash-done",
+          "markdownDescription": "Enables the splash_done command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the splash_done command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-splash-done",
+          "markdownDescription": "Denies the splash_done command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the splash_progress command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-splash-progress",
+          "markdownDescription": "Enables the splash_progress command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the splash_progress command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-splash-progress",
+          "markdownDescription": "Denies the splash_progress command without any pre-configured scope."
+        },
+        {
+          "description": "Lets MTitleBar read the system's window button layout, switch the window's decorations and take its native menu away, and the page drive the bootsplash\n#### This default permission set includes:\n\n- `allow-button-layout`\n- `allow-set-decorations`\n- `allow-remove-menu`\n- `allow-splash-progress`\n- `allow-splash-done`\n- `allow-splash-colors`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Lets MTitleBar read the system's window button layout, switch the window's decorations and take its native menu away\n#### This default permission set includes:\n\n- `allow-button-layout`\n- `allow-set-decorations`\n- `allow-remove-menu`"
+          "markdownDescription": "Lets MTitleBar read the system's window button layout, switch the window's decorations and take its native menu away, and the page drive the bootsplash\n#### This default permission set includes:\n\n- `allow-button-layout`\n- `allow-set-decorations`\n- `allow-remove-menu`\n- `allow-splash-progress`\n- `allow-splash-done`\n- `allow-splash-colors`"
         }
       ]
     }
