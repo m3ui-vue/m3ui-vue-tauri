@@ -1,6 +1,6 @@
 [package]
 name = "tauri-plugin-m3ui"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 description = "Rust side of @m3ui-vue/tauri: a Material bootsplash, the desktop's window button layout for MTitleBar, and switching decorations and native menus in a running window"
 license = "MIT"

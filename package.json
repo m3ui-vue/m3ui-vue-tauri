@@ -1,6 +1,6 @@
 {
   "name": "@m3ui-vue/tauri",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Tauri integration for m3ui-vue: a Material Design 3 title bar with M3 or native window controls, themed from the M3 tokens",
   "keywords": [
     "tauri",
