@@ -36,6 +36,14 @@ pub enum SplashPreset {
     Minimal,
     /// The whole window in the primary color (360 × 420)
     Immersive,
+    /// The logo under a soft glow of the primary that breathes, the bar along the bottom edge (320 × 360)
+    Spotlight,
+    /// Landscape: a primary pane with the logo and its circles beside the name, status and bar (560 × 300)
+    Split,
+    /// The logo on an M3 Expressive shape (a 9-sided cookie) turning slowly, a softer one around it (320 × 380)
+    Expressive,
+    /// Blurred color fields drifting behind a large name set to the start, editorial style (440 × 300)
+    Aurora,
 }
 
 impl SplashPreset {
@@ -45,6 +53,10 @@ impl SplashPreset {
             Self::Banner => "banner",
             Self::Minimal => "minimal",
             Self::Immersive => "immersive",
+            Self::Spotlight => "spotlight",
+            Self::Split => "split",
+            Self::Expressive => "expressive",
+            Self::Aurora => "aurora",
         }
     }
     fn size(self) -> (f64, f64) {
@@ -53,6 +65,10 @@ impl SplashPreset {
             Self::Banner => (520.0, 280.0),
             Self::Minimal => (240.0, 240.0),
             Self::Immersive => (360.0, 420.0),
+            Self::Spotlight => (320.0, 360.0),
+            Self::Split => (560.0, 300.0),
+            Self::Expressive => (320.0, 380.0),
+            Self::Aurora => (440.0, 300.0),
         }
     }
     fn logo_size(self) -> u32 {
@@ -60,6 +76,10 @@ impl SplashPreset {
             Self::Classic => 96,
             Self::Banner => 72,
             Self::Minimal | Self::Immersive => 112,
+            Self::Spotlight => 88,
+            Self::Split => 96,
+            Self::Expressive => 80,
+            Self::Aurora => 48,
         }
     }
 }
@@ -182,7 +202,8 @@ impl Splash {
         self.logo = Some(url.into());
         self
     }
-    /// The logo's size in px (default per preset: 96 classic, 72 banner, 112 minimal and immersive)
+    /// The logo's size in px (default per preset: 96 classic, 72 banner, 112 minimal and immersive, 88 spotlight, 96
+    /// split, 80 expressive, 48 aurora)
     pub fn logo_size(mut self, px: u32) -> Self {
         self.logo_size = Some(px.max(16));
         self
@@ -224,7 +245,8 @@ impl Splash {
         self.remember = remember;
         self
     }
-    /// Window size (default per preset: classic 300 × 340, banner 520 × 280, minimal 240 × 240, immersive 360 × 420)
+    /// Window size (default per preset: classic 300 × 340, banner 520 × 280, minimal 240 × 240, immersive 360 × 420,
+    /// spotlight 320 × 360, split 560 × 300, expressive 320 × 380, aurora 440 × 300)
     pub fn size(mut self, width: f64, height: f64) -> Self {
         self.size = Some((width, height));
         self

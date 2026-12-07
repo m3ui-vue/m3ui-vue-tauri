@@ -70,21 +70,29 @@ export const SPLASH_TOKENS: Record<keyof M3SplashColors, string> = {
  * - `banner`: landscape on the primary container: logo beside a large name and the status, the bar along the bottom (520 × 280)
  * - `minimal`: just the logo and a short bar under it (240 × 240; the name stays as the accessible label)
  * - `immersive`: the whole window in the primary color, everything on it in on-primary (360 × 420)
+ * - `spotlight`: the logo under a soft glow of the primary that breathes, the bar along the bottom edge (320 × 360)
+ * - `split`: landscape, a primary pane with the logo and its circles beside the name, status and bar (560 × 300)
+ * - `expressive`: the logo on an M3 Expressive shape (a 9-sided cookie) turning slowly, a softer one around it (320 × 380)
+ * - `aurora`: blurred color fields drifting behind a large name set to the start, editorial style (440 × 300)
  */
-export type M3SplashPreset = 'classic' | 'banner' | 'minimal' | 'immersive'
+export type M3SplashPreset = 'classic' | 'banner' | 'minimal' | 'immersive' | 'spotlight' | 'split' | 'expressive' | 'aurora'
 /** `wavy`: M3 Expressive's wavy linear indicator; `linear`: the flat one */
 export type M3SplashIndicator = 'wavy' | 'linear'
 
-export const SPLASH_PRESETS: M3SplashPreset[] = ['classic', 'banner', 'minimal', 'immersive']
+export const SPLASH_PRESETS: M3SplashPreset[] = ['classic', 'banner', 'minimal', 'immersive', 'spotlight', 'split', 'expressive', 'aurora']
 /** Each preset's window size */
 export const SPLASH_SIZES: Record<M3SplashPreset, { width: number; height: number }> = {
   classic: { width: 300, height: 340 },
   banner: { width: 520, height: 280 },
   minimal: { width: 240, height: 240 },
   immersive: { width: 360, height: 420 },
+  spotlight: { width: 320, height: 360 },
+  split: { width: 560, height: 300 },
+  expressive: { width: 320, height: 380 },
+  aurora: { width: 440, height: 300 },
 }
 /** Each preset's logo size */
-export const SPLASH_LOGO_SIZES: Record<M3SplashPreset, number> = { classic: 96, banner: 72, minimal: 112, immersive: 112 }
+export const SPLASH_LOGO_SIZES: Record<M3SplashPreset, number> = { classic: 96, banner: 72, minimal: 112, immersive: 112, spotlight: 88, split: 96, expressive: 80, aurora: 48 }
 
 export interface SplashPage {
   title: string
@@ -121,6 +129,19 @@ const WAVE_MID = 4.5
 const WAVE_PATH = `M0,${WAVE_MID}Q${WAVE_LEN / 4},${WAVE_MID - 2 * WAVE_AMP} ${WAVE_LEN / 2},${WAVE_MID}` +
   Array.from({ length: 90 }, (_, i) => `T${WAVE_LEN / 2 * (i + 2)},${WAVE_MID}`).join('')
 const WAVE = `<svg class="wave" width="1840" height="9" viewBox="0 0 1840 9" aria-hidden="true"><path d="${WAVE_PATH}"/></svg>`
+
+// `expressive`'s shapes, as MaterialShapes draws them: a circle with `lobes` soft waves (Cookie9Sided is 9 at ~8%),
+// sampled finely enough to read as a curve, in a 0–100 box
+function lobed(lobes: number, depth: number): string {
+  const pts = Array.from({ length: 360 }, (_, i) => {
+    const t = (i / 360) * Math.PI * 2
+    const r = 50 * (1 - depth + depth * Math.cos(lobes * t))
+    return `${(50 + r * Math.sin(t)).toFixed(2)},${(50 - r * Math.cos(t)).toFixed(2)}`
+  })
+  return `M${pts.join('L')}Z`
+}
+// The decoration behind the content, used by some presets: the shapes, three color fields, a glow
+const DECO = `<div class="deco" aria-hidden="true"><svg class="shape" viewBox="0 0 100 100"><path class="s2" d="${lobed(12, 0.05)}"/><path class="s1" d="${lobed(9, 0.09)}"/></svg><i></i><i></i><i></i></div>`
 
 /**
  * The page with `{{slot}}`s for what changes (see `splashSlots`): the same template, filled the same way, serves the
@@ -206,11 +227,78 @@ h1{grid-area:title;font-weight:400;max-width:100%;overflow:hidden;text-overflow:
 .p-immersive .footer{margin-top:14px;opacity:.75}
 .p-immersive .logo:not(.initial){filter:drop-shadow(0 2px 6px rgb(0 0 0 / .2))}
 
-@media (prefers-reduced-motion:reduce){.card,.card.out{animation-duration:.01s}.wave{animation:none}.indet .a1{animation-duration:4s}.indet .a2{display:none}}
+/* The decoration: hidden unless a preset uses it; the content sits over it */
+.deco{display:none;position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.deco>i{position:absolute;border-radius:50%}
+.shape{display:none}
+.p-spotlight .card>:not(.deco),.p-split .card>:not(.deco),.p-expressive .card>:not(.deco),.p-aurora .card>:not(.deco){position:relative}
+
+/* spotlight */
+.p-spotlight{--bg:var(--surface);--fg:var(--onSurface);--muted:var(--onSurfaceVariant);--ind:var(--primary);--track:var(--secondaryContainer);--chip:var(--primaryContainer);--onChip:var(--onPrimaryContainer)}
+.p-spotlight .card{grid-template:"." 1fr "logo" auto "title" auto "status" auto "." 1fr "footer" auto "bar" auto/100%;justify-items:center;padding:0 0 10px}
+.p-spotlight .deco{display:block}
+.p-spotlight .deco>i:nth-child(2){left:50%;top:40%;width:300px;height:300px;margin:-150px 0 0 -150px;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--primary) 42%,transparent),color-mix(in srgb,var(--primary) 12%,transparent) 55%,transparent);
+  animation:breathe 3.6s ease-in-out infinite}
+.p-spotlight .deco>i:nth-child(3){left:50%;top:40%;width:150px;height:150px;margin:-75px 0 0 -75px;border:1px solid color-mix(in srgb,var(--primary) 30%,transparent);
+  animation:ripple 3.6s cubic-bezier(.2,0,0,1) infinite}
+@keyframes breathe{50%{transform:scale(1.12);opacity:.65}}
+@keyframes ripple{from{transform:scale(.7);opacity:1}to{transform:scale(1.9);opacity:0}}
+.p-spotlight h1{margin-top:24px;font-size:24px;line-height:32px;font-weight:500}
+.p-spotlight .status{margin-top:6px;text-align:center;padding:0 24px}
+.p-spotlight .footer{margin-bottom:10px}
+.p-spotlight .bar{width:auto;justify-self:stretch;margin:0 12px}
+
+/* split */
+.p-split{--bg:var(--surface);--fg:var(--onSurface);--muted:var(--onSurfaceVariant);--ind:var(--primary);--track:var(--secondaryContainer);--chip:var(--onPrimary);--onChip:var(--primary)}
+.p-split .card{grid-template:"logo ." 1fr "logo title" auto "logo status" auto "logo ." 1fr "logo bar" auto "logo footer" auto/40% 1fr}
+.p-split .deco{display:block;right:auto;width:40%;background:var(--primary);border-radius:0 28px 28px 0}
+.p-split .deco>i:nth-child(2){width:240px;height:240px;left:-80px;bottom:-110px;background:color-mix(in srgb,var(--onPrimary) 12%,transparent)}
+.p-split .deco>i:nth-child(3){width:120px;height:120px;right:-36px;top:-40px;border:14px solid color-mix(in srgb,var(--onPrimary) 10%,transparent)}
+.p-split .deco>i:nth-child(4){width:10px;height:10px;right:28px;bottom:30px;background:color-mix(in srgb,var(--onPrimary) 45%,transparent)}
+.p-split .logo{place-self:center}
+.p-split h1,.p-split .status,.p-split .bar,.p-split .footer{margin-inline:32px}
+.p-split h1{font-size:30px;line-height:38px}
+.p-split .status{margin-top:4px}
+.p-split .bar{width:auto}
+.p-split .footer{margin-top:2px;margin-bottom:22px}
+
+/* expressive */
+.p-expressive{--bg:var(--surface);--fg:var(--onSurface);--muted:var(--onSurfaceVariant);--ind:var(--primary);--track:var(--secondaryContainer);--chip:transparent;--onChip:var(--onPrimary)}
+.p-expressive .card{grid-template:"." 1fr "logo" auto "title" auto "status" auto "." 1fr "bar" auto "footer" auto/100%;justify-items:center;padding:28px 44px 24px}
+.p-expressive .deco{display:block;position:relative;inset:auto;grid-area:logo;width:calc(var(--logo) * 1.9);height:calc(var(--logo) * 1.9);overflow:visible}
+.p-expressive .logo{align-self:center}
+.p-expressive .shape{display:block;width:100%;height:100%;overflow:visible}
+.p-expressive .s1{fill:var(--primary);transform-origin:50px 50px;animation:turn 14s linear infinite}
+.p-expressive .s2{fill:var(--primaryContainer);transform-origin:50px 50px;transform:scale(1.16);animation:turnBack 22s linear infinite}
+@keyframes turn{to{transform:rotate(1turn)}}
+@keyframes turnBack{from{transform:scale(1.16) rotate(0)}to{transform:scale(1.16) rotate(-1turn)}}
+.p-expressive h1{margin-top:26px;font-size:24px;line-height:32px;font-weight:500}
+.p-expressive .status{margin-top:6px;text-align:center}
+.p-expressive .footer{margin-top:6px}
+
+/* aurora */
+.p-aurora{--bg:var(--surface);--fg:var(--onSurface);--muted:var(--onSurfaceVariant);--ind:var(--primary);--track:color-mix(in srgb,var(--onSurface) 12%,transparent);--chip:var(--primary);--onChip:var(--onPrimary)}
+.p-aurora .card{grid-template:"logo" auto "." 1fr "title" auto "status" auto "bar" auto "footer" auto/100%;justify-items:start;padding:28px 32px 22px}
+.p-aurora .deco{display:block;filter:blur(40px)}
+.p-aurora .deco>i:nth-child(2){width:260px;height:220px;left:-40px;top:-70px;background:color-mix(in srgb,var(--primary) 75%,transparent);animation:drift1 9s ease-in-out infinite alternate}
+.p-aurora .deco>i:nth-child(3){width:280px;height:240px;right:-60px;top:-30px;background:color-mix(in srgb,var(--primary) 35%,var(--primaryContainer));animation:drift2 11s ease-in-out infinite alternate}
+.p-aurora .deco>i:nth-child(4){width:240px;height:200px;left:30%;bottom:-120px;background:color-mix(in srgb,var(--primary) 25%,var(--secondaryContainer));animation:drift3 13s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(70px,40px) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-60px,50px) scale(.9)}}
+@keyframes drift3{to{transform:translate(50px,-40px) scale(1.2)}}
+.p-aurora .logo{border-radius:14px}
+.p-aurora h1{font-size:36px;line-height:44px;letter-spacing:-.25px}
+.p-aurora .status{margin-top:4px}
+.p-aurora .bar{margin-top:18px}
+.p-aurora .footer{margin-top:6px}
+
+@media (prefers-reduced-motion:reduce){.card,.card.out{animation-duration:.01s}.wave{animation:none}.indet .a1{animation-duration:4s}.indet .a2{display:none}.deco *{animation:none!important}}
 </style>
 </head>
 <body class="p-{{preset}} i-{{indicator}}">
 <div class="card" role="progressbar" aria-label="{{title}}"{{ariaNow}} aria-valuemin="0" aria-valuemax="100">
+  ${DECO}
   {{logo}}
   <h1>{{title}}</h1>
   <div class="bar {{mode}}" style="--v:{{v}}%">

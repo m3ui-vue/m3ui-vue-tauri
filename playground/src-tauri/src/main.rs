@@ -16,11 +16,15 @@ fn main() {
                 }
                 return Ok(());
             }
-            // M3_SPLASH_PRESET=banner|minimal|immersive, M3_SPLASH_INDICATOR=linear
+            // M3_SPLASH_PRESET=banner|minimal|immersive|spotlight|split|expressive|aurora, M3_SPLASH_INDICATOR=linear
             let preset = match std::env::var("M3_SPLASH_PRESET").as_deref() {
                 Ok("banner") => tauri_plugin_m3ui::SplashPreset::Banner,
                 Ok("minimal") => tauri_plugin_m3ui::SplashPreset::Minimal,
                 Ok("immersive") => tauri_plugin_m3ui::SplashPreset::Immersive,
+                Ok("spotlight") => tauri_plugin_m3ui::SplashPreset::Spotlight,
+                Ok("split") => tauri_plugin_m3ui::SplashPreset::Split,
+                Ok("expressive") => tauri_plugin_m3ui::SplashPreset::Expressive,
+                Ok("aurora") => tauri_plugin_m3ui::SplashPreset::Aurora,
                 _ => tauri_plugin_m3ui::SplashPreset::Classic,
             };
             let indicator = match std::env::var("M3_SPLASH_INDICATOR").as_deref() {

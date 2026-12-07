@@ -160,8 +160,8 @@ win.setTheme('dark')              // the native theme by hand (MTitleBar already
 
 A small window shown the moment the app starts, with a loading bar and a status line (Discord's launcher is the
 idea), that hands over to your window once it's ready. The plugin opens it from Rust before any page has loaded and
-serves it from its own protocol; it's the same page as `@m3ui-vue/electron`'s, drawn from M3 parts, in four presets
-(`Classic`, `Banner`, `Minimal`, `Immersive`) with the wavy or flat progress indicator.
+serves it from its own protocol; it's the same page as `@m3ui-vue/electron`'s, drawn from M3 parts, in eight presets
+(`Classic`, `Banner`, `Minimal`, `Immersive`, `Spotlight`, `Split`, `Expressive`, `Aurora`) with the wavy or flat progress indicator.
 
 ```rust
 // src-tauri/src/main.rs (the app's window has "visible": false in tauri.conf.json)
