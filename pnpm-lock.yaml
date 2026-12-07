@@ -206,8 +206,8 @@ importers:
   playground:
     dependencies:
       '@m3ui-vue/m3ui-vue':
-        specifier: ^1.17.1
-        version: 1.17.1(tailwindcss@4.3.5)(vue@3.5.47(typescript@6.0.3))
+        specifier: ^1.18.0
+        version: 1.18.0(tailwindcss@4.3.5)(vue@3.5.47(typescript@6.0.3))
       '@m3ui-vue/tauri':
         specifier: workspace:*
         version: link:..
@@ -387,8 +387,8 @@ packages:
       vue-chartjs:
         optional: true
 
-  '@m3ui-vue/m3ui-vue@1.17.1':
-    resolution: {integrity: sha512-rLIolY+ZUbiVe9u/Z3ZkphYPPJkO/DAv7jBBxygKvNbLIkcD/OiePoZA5MX9XU3JcdfNipM9hCPvIbOk84Z4Qg==}
+  '@m3ui-vue/m3ui-vue@1.18.0':
+    resolution: {integrity: sha512-IRbi7VmocH+21k2Aon6P6sxnFW/cTV3lBRKGt5mwzOWpXr6YEX/1RVulh4Yn7bYN/uIt0JU+jqczigdN/fl6lg==}
     peerDependencies:
       '@codemirror/commands': '*'
       '@codemirror/lang-cpp': '*'
@@ -1380,7 +1380,7 @@ snapshots:
     transitivePeerDependencies:
       - react
 
-  '@m3ui-vue/m3ui-vue@1.17.1(tailwindcss@4.3.5)(vue@3.5.47(typescript@6.0.3))':
+  '@m3ui-vue/m3ui-vue@1.18.0(tailwindcss@4.3.5)(vue@3.5.47(typescript@6.0.3))':
     dependencies:
       shape-morph: 0.4.0
       tailwindcss: 4.3.5
