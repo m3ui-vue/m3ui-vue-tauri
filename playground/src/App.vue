@@ -81,7 +81,9 @@ const menus = computed<MenuBarMenu[]>(() => [
 // Taskbar / dock
 const progress = ref(0)
 const badge = ref(0)
-function setProgress(v: number) {
+function setProgress(value: number | [number, number]) {
+  // MSlider's event also covers range sliders (a pair); this one is single
+  const v = value as number
   progress.value = v
   win.setProgress(v > 0 ? v / 100 : null)
 }
@@ -89,7 +91,7 @@ function attentionLater() {
   setTimeout(() => win.requestAttention(), 3000)
 }
 
-const state = computed(() => [
+const state = computed<[string, string | number | boolean][]>(() => [
   ['isTauri', win.isTauri],
   ['ready', win.ready.value],
   ['controls', win.controls.value],
