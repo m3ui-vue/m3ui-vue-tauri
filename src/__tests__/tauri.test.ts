@@ -281,6 +281,11 @@ describe('bootsplash', () => {
     expect(invoke).toHaveBeenCalledWith('plugin:m3ui|splash_done')
     await vi.advanceTimersByTimeAsync(900)
     expect(invoke).toHaveBeenCalledWith('plugin:m3ui|splash_colors', { scheme: 'light', colors: expect.objectContaining({ primary: '#123456' }) })
+    // A change right before the window closes: sent as the page goes, not lost with the timer
+    document.documentElement.style.setProperty('--color-primary', '#abcdef')
+    await vi.advanceTimersByTimeAsync(100)
+    window.dispatchEvent(new Event('pagehide'))
+    expect(invoke).toHaveBeenLastCalledWith('plugin:m3ui|splash_colors', { scheme: 'light', colors: expect.objectContaining({ primary: '#abcdef' }) })
     document.documentElement.removeAttribute('style')
     vi.useRealTimers()
   })
