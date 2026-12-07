@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Four more bootsplash presets (`SplashPreset::Spotlight`, `Split`, `Expressive`, `Aurora`, and the same names in
+  `@m3ui-vue/tauri/splash-html`): the logo under a breathing glow, a landscape primary pane beside the name, the logo on
+  a slowly turning M3 Expressive shape, and blurred color fields behind a large name
+
+### Fixed
+
+- A palette or theme picked right before closing the window is kept for the next bootsplash (it used to be lost with
+  the wait before saving)
+
 ## [0.2.1] - 2026-12-06
 
 ### Fixed
