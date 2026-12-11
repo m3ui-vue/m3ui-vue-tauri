@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-11
+
+### Changed
+
+- Works with `@m3ui-vue/m3ui-vue` 2 (peer `^1.13.0 || ^2.0.0`); tested with 2.0.2; the playground is on 2.0.2. The crate
+  `tauri-plugin-m3ui` 0.4.0 is unchanged apart from its version (npm package and crate share it)
+
 ## [0.3.0] - 2026-12-06
 
 ### Added

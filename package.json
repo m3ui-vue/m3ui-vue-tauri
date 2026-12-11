@@ -1,6 +1,6 @@
 {
   "name": "@m3ui-vue/tauri",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Tauri integration for m3ui-vue: a Material Design 3 title bar with M3 or native window controls, themed from the M3 tokens",
   "keywords": [
     "tauri",
@@ -44,12 +44,12 @@
     "gen:splash": "node scripts/splash-template.mjs"
   },
   "peerDependencies": {
-    "@m3ui-vue/m3ui-vue": "^1.13.0",
+    "@m3ui-vue/m3ui-vue": "^1.13.0 || ^2.0.0",
     "@tauri-apps/api": ">=2.0.0",
     "vue": "^3.5.0"
   },
   "devDependencies": {
-    "@m3ui-vue/m3ui-vue": "^1.13.0",
+    "@m3ui-vue/m3ui-vue": "^2.0.2",
     "@types/node": "^24.0.0",
     "@vitejs/plugin-vue": "^6.0.11",
     "@vue/test-utils": "^2.6.0",
